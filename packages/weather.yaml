@@ -1,0 +1,148 @@
+# Standalone weather: open-meteo.com (no API key) + SNTP clock.
+# Nothing here needs Home Assistant.
+
+globals:
+  - id: g_wok
+    type: bool
+    restore_value: false
+    initial_value: "false"
+  - id: g_temp
+    type: float
+    restore_value: false
+    initial_value: "NAN"
+  - id: g_feels
+    type: float
+    restore_value: false
+    initial_value: "NAN"
+  - id: g_hum
+    type: int
+    restore_value: false
+    initial_value: "0"
+  - id: g_wind
+    type: float
+    restore_value: false
+    initial_value: "NAN"
+  - id: g_code
+    type: int
+    restore_value: false
+    initial_value: "0"
+  - id: g_is_day
+    type: int
+    restore_value: false
+    initial_value: "1"
+
+  # 3-day forecast (0 = today)
+  - {id: g_d0_code, type: int, restore_value: false, initial_value: "0"}
+  - {id: g_d0_max, type: float, restore_value: false, initial_value: "NAN"}
+  - {id: g_d0_min, type: float, restore_value: false, initial_value: "NAN"}
+  - {id: g_d1_code, type: int, restore_value: false, initial_value: "0"}
+  - {id: g_d1_max, type: float, restore_value: false, initial_value: "NAN"}
+  - {id: g_d1_min, type: float, restore_value: false, initial_value: "NAN"}
+  - {id: g_d2_code, type: int, restore_value: false, initial_value: "0"}
+  - {id: g_d2_max, type: float, restore_value: false, initial_value: "NAN"}
+  - {id: g_d2_min, type: float, restore_value: false, initial_value: "NAN"}
+
+script:
+  - id: refresh_weather
+    mode: restart
+    then:
+      - http_request.get:
+          url: "https://api.open-meteo.com/v1/forecast?latitude=${weather_lat}&longitude=${weather_lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,is_day,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=3"
+          # `body` is only passed to on_response when capture_response is on.
+          capture_response: true
+          max_response_buffer_size: 8kB
+          on_response:
+            - lambda: |-
+                bool ok = json::parse_json(body, [](JsonObject root) -> bool {
+                  JsonObject cur = root["current"].as<JsonObject>();
+                  id(g_temp)  = cur["temperature_2m"] | NAN;
+                  id(g_feels) = cur["apparent_temperature"] | NAN;
+                  id(g_hum)   = cur["relative_humidity_2m"] | 0;
+                  id(g_wind)  = cur["wind_speed_10m"] | NAN;
+                  id(g_code)  = cur["weather_code"] | 0;
+                  id(g_is_day) = cur["is_day"] | 1;
+
+                  JsonArray dc  = root["daily"]["weather_code"].as<JsonArray>();
+                  JsonArray tmx = root["daily"]["temperature_2m_max"].as<JsonArray>();
+                  JsonArray tmn = root["daily"]["temperature_2m_min"].as<JsonArray>();
+                  id(g_d0_code) = dc[0] | 0;  id(g_d0_max) = tmx[0] | NAN;  id(g_d0_min) = tmn[0] | NAN;
+                  id(g_d1_code) = dc[1] | 0;  id(g_d1_max) = tmx[1] | NAN;  id(g_d1_min) = tmn[1] | NAN;
+                  id(g_d2_code) = dc[2] | 0;  id(g_d2_max) = tmx[2] | NAN;  id(g_d2_min) = tmn[2] | NAN;
+                  return true;
+                });
+                if (!ok) {
+                  ESP_LOGW("weather", "JSON parse failed");
+                  return;
+                }
+                id(g_wok) = true;
+                ESP_LOGI("weather", "%.1f C, code %d, hum %d%%, wind %.0f km/h",
+                         id(g_temp), id(g_code), id(g_hum), id(g_wind));
+            - script.execute: update_weather_ui
+          on_error:
+            - lambda: ESP_LOGW("weather", "HTTP request failed");
+            - script.execute: update_weather_ui
+
+  - id: update_weather_ui
+    then:
+      # ---- current conditions (top-right summary) ----
+      - lvgl.label.update:
+          id: lbl_cur_icon
+          text: !lambda |-
+            if (!id(g_wok)) return std::string("\U000F0590");
+            return std::string(wmo_icon(id(g_code), id(g_is_day) != 0));
+      - lvgl.label.update:
+          id: lbl_cur_temp
+          text: !lambda |-
+            if (!id(g_wok) || std::isnan(id(g_temp))) return std::string("--°");
+            char b[16]; snprintf(b, sizeof(b), "%.0f°", id(g_temp)); return std::string(b);
+      - lvgl.label.update:
+          id: lbl_condition
+          text: !lambda |-
+            if (!id(g_wok)) return std::string("нет данных");
+            return std::string(wmo_text(id(g_code)));
+
+
+      # ---- details card ----
+      - lvgl.label.update:
+          id: lbl_feels
+          text: !lambda |-
+            if (!id(g_wok) || std::isnan(id(g_feels))) return std::string("Ощущается: --°");
+            char b[32]; snprintf(b, sizeof(b), "Ощущается: %.0f°", id(g_feels)); return std::string(b);
+      - lvgl.label.update:
+          id: lbl_hum
+          text: !lambda |-
+            if (!id(g_wok)) return std::string("Влажность: --%");
+            char b[32]; snprintf(b, sizeof(b), "Влажность: %d%%", id(g_hum)); return std::string(b);
+      - lvgl.label.update:
+          id: lbl_wind
+          text: !lambda |-
+            if (!id(g_wok) || std::isnan(id(g_wind))) return std::string("Ветер: -- км/ч");
+            char b[32]; snprintf(b, sizeof(b), "Ветер: %.0f км/ч", id(g_wind)); return std::string(b);
+
+      # ---- 3-day forecast ----
+      - lvgl.label.update:
+          id: lbl_fc0_icon
+          text: !lambda 'return std::string(wmo_icon(id(g_d0_code), true));'
+      - lvgl.label.update:
+          id: lbl_fc0_temp
+          text: !lambda |-
+            if (!id(g_wok) || std::isnan(id(g_d0_max))) return std::string("--° / --°");
+            char b[24]; snprintf(b, sizeof(b), "%.0f° / %.0f°", id(g_d0_max), id(g_d0_min)); return std::string(b);
+      - lvgl.label.update:
+          id: lbl_fc1_icon
+          text: !lambda 'return std::string(wmo_icon(id(g_d1_code), true));'
+      - lvgl.label.update:
+          id: lbl_fc1_temp
+          text: !lambda |-
+            if (!id(g_wok) || std::isnan(id(g_d1_max))) return std::string("--° / --°");
+            char b[24]; snprintf(b, sizeof(b), "%.0f° / %.0f°", id(g_d1_max), id(g_d1_min)); return std::string(b);
+      - lvgl.label.update:
+          id: lbl_fc2_icon
+          text: !lambda 'return std::string(wmo_icon(id(g_d2_code), true));'
+      - lvgl.label.update:
+          id: lbl_fc2_temp
+          text: !lambda |-
+            if (!id(g_wok) || std::isnan(id(g_d2_max))) return std::string("--° / --°");
+            char b[24]; snprintf(b, sizeof(b), "%.0f° / %.0f°", id(g_d2_max), id(g_d2_min)); return std::string(b);
+
+

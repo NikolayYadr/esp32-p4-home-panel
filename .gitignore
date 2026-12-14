@@ -1,0 +1,35 @@
+# ESPHome build artifacts
+/.esphome/
+/.pio/
+__pycache__/
+*.pyc
+
+# Secrets and keys
+/secrets.yaml
+*.key
+*.pem
+
+# Firmware and build output
+*.bin
+*.elf
+*.map
+
+# Logs and local diagnostics
+*.log
+*.err
+/netlog*.txt
+/neterr*.txt
+/panelapi.*
+boot*.log
+build.log
+upload.log
+ha_*.py
+tuya_*.py
+tuya_*.json
+scan_*.py
+api_tool.py
+README_old.md
+
+# OS junk
+.DS_Store
+Thumbs.db

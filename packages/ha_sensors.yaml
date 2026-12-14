@@ -1,0 +1,119 @@
+# States mirrored from Home Assistant.
+# Mains 3-phase meter (Tuya Local) and chicken coop temperature.
+
+globals:
+  - {id: g_va, type: float, restore_value: false, initial_value: "NAN"}
+  - {id: g_vb, type: float, restore_value: false, initial_value: "NAN"}
+  - {id: g_vc, type: float, restore_value: false, initial_value: "NAN"}
+  - {id: g_pa, type: float, restore_value: false, initial_value: "NAN"}
+  - {id: g_pb, type: float, restore_value: false, initial_value: "NAN"}
+  - {id: g_pc, type: float, restore_value: false, initial_value: "NAN"}
+  - {id: g_blink, type: bool, restore_value: false, initial_value: "false"}
+
+script:
+  - id: update_ha_ui
+    then:
+      - lambda: |-
+          char b[24];
+          lv_color_t red = lv_color_hex(0xE53935);
+          lv_color_t black = lv_color_hex(0x000000);
+          auto setl = [](lv_obj_t *l, const char *t, lv_color_t c) {
+            lv_label_set_text(l, t);
+            lv_obj_set_style_text_color(l, c, 0);
+          };
+          bool blink = id(g_blink);
+          id(g_blink) = !blink;
+
+          if (std::isnan(id(g_va))) {
+            setl(id(bp_va), "-- В", black);
+          } else {
+            snprintf(b, sizeof(b), "%.0f В", id(g_va));
+            setl(id(bp_va), b, (id(g_va) < 200.0f || id(g_va) > 230.0f) ? red : black);
+          }
+          if (std::isnan(id(g_vb))) {
+            setl(id(bp_vb), "-- В", black);
+          } else {
+            snprintf(b, sizeof(b), "%.0f В", id(g_vb));
+            setl(id(bp_vb), b, (id(g_vb) < 200.0f || id(g_vb) > 230.0f) ? red : black);
+          }
+          if (std::isnan(id(g_vc))) {
+            setl(id(bp_vc), "-- В", black);
+          } else {
+            snprintf(b, sizeof(b), "%.0f В", id(g_vc));
+            setl(id(bp_vc), b, (id(g_vc) < 200.0f || id(g_vc) > 230.0f) ? red : black);
+          }
+
+          auto pcolor = [&](float p) -> lv_color_t {
+            if (std::isnan(p) || p <= 10.0f) return black;
+            return blink ? red : black;
+          };
+          if (std::isnan(id(g_pa))) {
+            setl(id(bp_pa), "-- кВт", black);
+          } else {
+            snprintf(b, sizeof(b), "%.2f кВт", id(g_pa));
+            setl(id(bp_pa), b, pcolor(id(g_pa)));
+          }
+          if (std::isnan(id(g_pb))) {
+            setl(id(bp_pb), "-- кВт", black);
+          } else {
+            snprintf(b, sizeof(b), "%.2f кВт", id(g_pb));
+            setl(id(bp_pb), b, pcolor(id(g_pb)));
+          }
+          if (std::isnan(id(g_pc))) {
+            setl(id(bp_pc), "-- кВт", black);
+          } else {
+            snprintf(b, sizeof(b), "%.2f кВт", id(g_pc));
+            setl(id(bp_pc), b, pcolor(id(g_pc)));
+          }
+
+interval:
+  - interval: 500ms
+    then:
+      - script.execute: update_ha_ui
+
+sensor:
+  - platform: homeassistant
+    id: ha_va
+    entity_id: sensor.kotel_fazy_napriazhenie_a
+    internal: true
+    on_value:
+      - lambda: id(g_va) = x;
+  - platform: homeassistant
+    id: ha_vb
+    entity_id: sensor.kotel_fazy_napriazhenie_b
+    internal: true
+    on_value:
+      - lambda: id(g_vb) = x;
+  - platform: homeassistant
+    id: ha_vc
+    entity_id: sensor.kotel_fazy_napriazhenie_c
+    internal: true
+    on_value:
+      - lambda: id(g_vc) = x;
+
+  - platform: homeassistant
+    id: ha_pa
+    entity_id: sensor.kotel_fazy_moshchnost_a
+    internal: true
+    on_value:
+      - lambda: id(g_pa) = x;
+  - platform: homeassistant
+    id: ha_pb
+    entity_id: sensor.kotel_fazy_moshchnost_b
+    internal: true
+    on_value:
+      - lambda: id(g_pb) = x;
+  - platform: homeassistant
+    id: ha_pc
+    entity_id: sensor.kotel_fazy_moshchnost_c
+    internal: true
+    on_value:
+      - lambda: id(g_pc) = x;
+
+  # Chicken coop temperature (HA-only sensor)
+  - platform: homeassistant
+    id: ha_kur_temp
+    entity_id: sensor.temperatura_displei_temperature
+    internal: true
+    on_value:
+      - lambda: id(g_t_kur) = x;

@@ -1,0 +1,153 @@
+# Direct HTTP polling of the ESPHome room sensors — no Home Assistant.
+#
+#   Гостиная  — CO-2      192.168.31.30
+#   Спальня   — CO-1      192.168.31.8
+#   Баня      — banya     192.168.31.12
+#   Парная    — parnaia   192.168.31.144
+#
+# Each device exposes its own sensor over web_server as
+# /sensor/<entity name with spaces> -> {"value":...,"state":"..."}.
+
+globals:
+  - {id: g_t_gost, type: float, restore_value: false, initial_value: "NAN"}
+  - {id: g_t_spal, type: float, restore_value: false, initial_value: "NAN"}
+  - {id: g_t_banya, type: float, restore_value: false, initial_value: "NAN"}
+  - {id: g_t_parn, type: float, restore_value: false, initial_value: "NAN"}
+  - {id: g_t_kur, type: float, restore_value: false, initial_value: "NAN"}
+
+  # 24 h history, one sample per 10 min (144 points), seeded from HA once.
+  - id: g_hist_gost
+    type: std::vector<float>
+    initial_value: "hist_from_array(HIST_GOST)"
+  - id: g_hist_spal
+    type: std::vector<float>
+    initial_value: "hist_from_array(HIST_SPAL)"
+  - id: g_hist_banya
+    type: std::vector<float>
+    initial_value: "hist_from_array(HIST_BANYA)"
+  - id: g_hist_parn
+    type: std::vector<float>
+  - id: g_hist_kur
+    type: std::vector<float>
+    initial_value: "hist_from_array(HIST_KUR)"
+
+script:
+  - id: poll_direct_sensors
+    mode: restart
+    then:
+      - http_request.get:
+          url: "http://192.168.31.30/sensor/BME680%20Temperature"
+          capture_response: true
+          max_response_buffer_size: 1kB
+          on_response:
+            - lambda: |-
+                json::parse_json(body, [](JsonObject root) -> bool {
+                  id(g_t_gost) = root["value"] | NAN;
+                  return true;
+                });
+          on_error:
+            - lambda: id(g_t_gost) = NAN;
+
+      - http_request.get:
+          url: "http://192.168.31.8/sensor/BME680%20Temperature"
+          capture_response: true
+          max_response_buffer_size: 1kB
+          on_response:
+            - lambda: |-
+                json::parse_json(body, [](JsonObject root) -> bool {
+                  id(g_t_spal) = root["value"] | NAN;
+                  return true;
+                });
+          on_error:
+            - lambda: id(g_t_spal) = NAN;
+
+      - http_request.get:
+          url: "http://192.168.31.12/sensor/BME280%20Temperature"
+          capture_response: true
+          max_response_buffer_size: 1kB
+          on_response:
+            - lambda: |-
+                json::parse_json(body, [](JsonObject root) -> bool {
+                  id(g_t_banya) = root["value"] | NAN;
+                  return true;
+                });
+          on_error:
+            - lambda: id(g_t_banya) = NAN;
+
+      - http_request.get:
+          url: "http://192.168.31.144/sensor/%D0%A2%D0%B5%D0%BC%D0%BF%D0%B5%D1%80%D0%B0%D1%82%D1%83%D1%80%D0%B0"
+          capture_response: true
+          max_response_buffer_size: 1kB
+          on_response:
+            - lambda: |-
+                json::parse_json(body, [](JsonObject root) -> bool {
+                  id(g_t_parn) = root["value"] | NAN;
+                  return true;
+                });
+          on_error:
+            - lambda: id(g_t_parn) = NAN;
+
+  - id: open_graph
+    parameters:
+      room: int
+    then:
+      - lambda: |-
+          static const char *names[] = {"Гостиная", "Спальня", "Баня", "Парная", "Курятник"};
+          const std::vector<float> *v = &id(g_hist_gost);
+          if (room == 1) v = &id(g_hist_spal);
+          else if (room == 2) v = &id(g_hist_banya);
+          else if (room == 3) v = &id(g_hist_parn);
+          else if (room == 4) v = &id(g_hist_kur);
+          show_history_graph(id(graph_line)->obj, id(graph_empty), id(graph_title),
+                             id(graph_tick1), id(graph_tick2), id(graph_tick3),
+                             id(graph_tick4), id(graph_tick5), names[room], *v);
+      - lvgl.widget.show:
+          - id: graph_modal
+
+  - id: update_rooms_ui
+    then:
+      - lvgl.label.update:
+          id: lbl_room1_temp
+          text: !lambda |-
+            if (std::isnan(id(g_t_gost))) return std::string("--°");
+            char b[16]; snprintf(b, sizeof(b), "%.1f°", id(g_t_gost)); return std::string(b);
+      - lvgl.label.update:
+          id: lbl_room2_temp
+          text: !lambda |-
+            if (std::isnan(id(g_t_spal))) return std::string("--°");
+            char b[16]; snprintf(b, sizeof(b), "%.1f°", id(g_t_spal)); return std::string(b);
+      - lvgl.label.update:
+          id: lbl_room3_temp
+          text: !lambda |-
+            if (std::isnan(id(g_t_banya))) return std::string("--°");
+            char b[16]; snprintf(b, sizeof(b), "%.1f°", id(g_t_banya)); return std::string(b);
+      - lvgl.label.update:
+          id: lbl_room4_temp
+          text: !lambda |-
+            if (std::isnan(id(g_t_parn))) return std::string("--°");
+            char b[16]; snprintf(b, sizeof(b), "%.1f°", id(g_t_parn)); return std::string(b);
+      - lvgl.label.update:
+          id: lbl_room5_temp
+          text: !lambda |-
+            if (std::isnan(id(g_t_kur))) return std::string("--°");
+            char b[16]; snprintf(b, sizeof(b), "%.1f°", id(g_t_kur)); return std::string(b);
+
+interval:
+  - interval: 15s
+    then:
+      - script.execute: poll_direct_sensors
+  - interval: 10min
+    then:
+      - lambda: |-
+          auto push = [](std::vector<float> &v, float x) {
+            v.push_back(x);
+            while (v.size() > HIST_LEN) v.erase(v.begin());
+          };
+          push(id(g_hist_gost), id(g_t_gost));
+          push(id(g_hist_spal), id(g_t_spal));
+          push(id(g_hist_banya), id(g_t_banya));
+          push(id(g_hist_parn), id(g_t_parn));
+          push(id(g_hist_kur), id(g_t_kur));
+  - interval: 2s
+    then:
+      - script.execute: update_rooms_ui

@@ -1,0 +1,280 @@
+substitutions:
+  # Colors
+  c_bg: "0xE8ECF0"
+  c_card: "0xFFFFFF"
+  c_card_soft: "0xF2F5F8"
+  c_text: "0x1B1F24"
+  c_num: "0x000000"
+  c_dim: "0x68727E"
+  c_accent: "0x2F7DE1"
+  c_warm: "0xE07A1F"
+  c_ok: "0x2FA36B"
+  # flip-clock tiles + blue clock panel with yellow text
+  c_tile_top: "0x10324E"
+  c_tile_bottom: "0x081E30"
+  c_metal: "0xB9BFC5"
+  c_clock_top: "0x4C9BC9"
+  c_clock_bottom: "0x2C6C9B"
+  c_clock_border: "0x245A82"
+  c_clock_text: "0xFFD54A"
+  c_clock_dim: "0xFFE38A"
+  # MDI icon codepoints
+  i_sunny: "\U000F0599"
+  i_night: "\U000F0594"
+  i_partly: "\U000F0595"
+  i_cloudy: "\U000F0590"
+  i_fog: "\U000F0591"
+  i_rainy: "\U000F0597"
+  i_pouring: "\U000F0596"
+  i_snowy: "\U000F0598"
+  i_snowy_rainy: "\U000F067F"
+  i_lightning: "\U000F067E"
+  i_thermometer: "\U000F050F"
+  i_fire: "\U000F0238"
+  i_home: "\U000F02DC"
+  i_wifi: "\U000F05A9"
+  i_wifi_off: "\U000F05AA"
+  i_humidity: "\U000F058E"
+  i_calendar: "\U000F00ED"
+  i_clock: "\U000F0150"
+  i_power: "\U000F0425"
+  i_snowflake: "\U000F0717"
+  i_gauge: "\U000F029A"
+  i_update: "\U000F06B0"
+  i_alert: "\U000F05D6"
+
+font:
+  # --- text, Cyrillic included ---
+  - file: "gfonts://Roboto@700"
+    id: f_flip
+    size: 200
+    bpp: 4
+    # flip tiles: digits only
+    glyphs: "0123456789"
+  - file: "gfonts://Roboto@700"
+    id: f_date
+    size: 46
+    bpp: 4
+    glyphsets: [GF_Latin_Core, GF_Cyrillic_Core]
+    glyphs: "°"
+  - file: "gfonts://Roboto@500"
+    id: f_weekday
+    size: 34
+    bpp: 4
+    glyphsets: [GF_Latin_Core, GF_Cyrillic_Core]
+    glyphs: "°"
+  - file: "gfonts://Roboto@300"
+    id: f_temp_big
+    size: 100
+    bpp: 4
+    glyphs: "0123456789-°."
+  - file: "gfonts://Roboto@500"
+    id: f_temp_row
+    size: 40
+    bpp: 4
+    glyphs: "0123456789-°."
+  - file: "gfonts://Roboto@300"
+    id: f_temp_mid
+    size: 64
+    bpp: 4
+    glyphs: "0123456789-°."
+  - file: "gfonts://Roboto@500"
+    id: f_h2
+    size: 34
+    bpp: 4
+    glyphsets: [GF_Latin_Core, GF_Cyrillic_Core]
+    glyphs: "°"
+  - file: "gfonts://Roboto"
+    id: f_body
+    size: 28
+    bpp: 4
+    glyphsets: [GF_Latin_Core, GF_Cyrillic_Core]
+    glyphs: "°"
+  - file: "gfonts://Roboto"
+    id: f_small
+    size: 22
+    bpp: 4
+    glyphsets: [GF_Latin_Core, GF_Cyrillic_Core]
+    glyphs: "°"
+  - file: "gfonts://Roboto"
+    id: f_tiny
+    size: 18
+    bpp: 4
+    glyphsets: [GF_Latin_Core, GF_Cyrillic_Core]
+    glyphs: "°"
+  # --- MDI icons ---
+  - file: "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf"
+    id: f_icon_xl
+    size: 80
+    bpp: 4
+    glyphs:
+      - "\U000F0599"
+      - "\U000F0594"
+      - "\U000F0595"
+      - "\U000F0590"
+      - "\U000F0591"
+      - "\U000F0597"
+      - "\U000F0596"
+      - "\U000F0598"
+      - "\U000F067F"
+      - "\U000F067E"
+  - file: "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf"
+    id: f_icon_l
+    size: 64
+    bpp: 4
+    glyphs:
+      - "\U000F0599"
+      - "\U000F0594"
+      - "\U000F0595"
+      - "\U000F0590"
+      - "\U000F0591"
+      - "\U000F0597"
+      - "\U000F0596"
+      - "\U000F0598"
+      - "\U000F067F"
+      - "\U000F067E"
+      - "\U000F050F"
+      - "\U000F0238"
+      - "\U000F02DC"
+      - "\U000F058E"
+      - "\U000F0717"
+  - file: "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf"
+    id: f_icon_m
+    size: 44
+    bpp: 4
+    glyphs:
+      - "\U000F0599"
+      - "\U000F0594"
+      - "\U000F0595"
+      - "\U000F0590"
+      - "\U000F0591"
+      - "\U000F0597"
+      - "\U000F0596"
+      - "\U000F0598"
+      - "\U000F067F"
+      - "\U000F067E"
+      - "\U000F050F"
+      - "\U000F0238"
+      - "\U000F02DC"
+      - "\U000F058E"
+      - "\U000F0717"
+      - "\U000F029A"
+  - file: "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf"
+    id: f_icon_fc
+    size: 32
+    bpp: 4
+    glyphs:
+      - "\U000F0599"
+      - "\U000F0594"
+      - "\U000F0595"
+      - "\U000F0590"
+      - "\U000F0591"
+      - "\U000F0597"
+      - "\U000F0596"
+      - "\U000F0598"
+      - "\U000F067F"
+      - "\U000F067E"
+  - file: "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf"
+    id: f_icon_s
+    size: 26
+    bpp: 4
+    glyphs:
+      - "\U000F05A9"
+      - "\U000F05AA"
+      - "\U000F00ED"
+      - "\U000F0150"
+      - "\U000F0425"
+      - "\U000F029A"
+      - "\U000F06B0"
+      - "\U000F05D6"
+      - "\U000F02DC"   # home
+      - "\U000F050F"   # thermometer
+
+lvgl:
+  id: main_lvgl
+  displays: panel_display
+  touchscreens: panel_touch
+  rotation: 90
+  buffer_size: 100%
+  byte_order: little_endian
+  default_font: f_body
+  bg_color: ${c_bg}
+  text_color: ${c_text}
+  style_definitions:
+    - id: st_page
+      bg_color: ${c_bg}
+      bg_opa: cover
+      pad_top: 30
+      pad_left: 30
+      pad_right: 30
+      pad_bottom: 30
+    - id: st_card
+      bg_color: ${c_card}
+      bg_opa: cover
+      border_width: 1
+      border_color: 0xD9DFE5
+      radius: 20
+      pad_all: 18
+      shadow_width: 0
+      text_color: ${c_text}
+    - id: st_card_soft
+      bg_color: ${c_card_soft}
+      bg_opa: cover
+      border_width: 1
+      border_color: 0xD9DFE5
+      radius: 20
+      pad_all: 18
+      shadow_width: 0
+      text_color: ${c_text}
+    - id: st_clock_card
+      bg_color: ${c_clock_top}
+      bg_grad_color: ${c_clock_bottom}
+      bg_grad_dir: VER
+      bg_opa: cover
+      border_width: 1
+      border_color: ${c_clock_border}
+      radius: 20
+      pad_all: 16
+      shadow_width: 0
+      text_color: ${c_clock_text}
+    - id: st_title
+      text_font: f_h2
+      text_color: ${c_text}
+    - id: st_label
+      text_font: f_body
+      text_color: ${c_text}
+    - id: st_dim
+      text_font: f_small
+      text_color: ${c_dim}
+    - id: st_tiny
+      text_font: f_tiny
+      text_color: ${c_dim}
+    - id: st_big
+      text_font: f_temp_mid
+      text_color: ${c_text}
+    - id: st_icon_xl
+      text_font: f_icon_xl
+    - id: st_icon_l
+      text_font: f_icon_l
+    - id: st_icon_m
+      text_font: f_icon_m
+    - id: st_icon_fc
+      text_font: f_icon_fc
+    - id: st_icon_s
+      text_font: f_icon_s
+
+  # No dimming / screensaver: the panel stays at 100% brightness.
+
+script:
+  - id: screen_wake
+    mode: single
+    then:
+      - if:
+          condition:
+            lvgl.is_paused:
+          then:
+            - lvgl.resume:
+            - lvgl.widget.redraw:
+      - light.turn_on:
+          id: display_backlight
+          brightness: 100%

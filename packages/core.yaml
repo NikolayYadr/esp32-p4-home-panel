@@ -1,0 +1,85 @@
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  platformio_options:
+    board_build.flash_mode: dio
+  includes:
+    - packages/weather_icons.h
+    - packages/tap_guard.h
+    - packages/flip_clock.h
+    - packages/history_seed.h
+    - packages/graph.h
+  on_boot:
+    - priority: -100
+      then:
+        - light.turn_on:
+            id: display_backlight
+            brightness: 100%
+
+# The panel is flashed through its USB-Serial/JTAG port (COM7 here).
+logger:
+  level: DEBUG
+  # CH340 "USB_UART" port (COM8 now). Switch to USB_SERIAL_JTAG if you
+  # connect the P4's own USB-C port instead.
+  hardware_uart: UART0
+  logs:
+    lvgl: INFO
+    gsl3680: DEBUG
+    weather: DEBUG
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    encryption: {}   # reuses the api encryption key
+
+safe_mode:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  fast_connect: true
+  ap:
+    ssid: "Home Panel Fallback"
+    password: "panel1234"
+  on_connect:
+    - script.execute: refresh_weather
+
+captive_portal:
+
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: ${timezone}
+    servers:
+      - time.google.com
+      - pool.ntp.org
+
+# Clock: update once a second (the script is a no-op until SNTP syncs).
+interval:
+  - interval: 1s
+    then:
+      - script.execute: refresh_clock
+  - interval: 15min
+    then:
+      - script.execute: refresh_weather
+
+http_request:
+  id: http_req
+  verify_ssl: false
+  timeout: 15s
+  useragent: "esphome-home-panel"
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      id: wifi_ip
+      name: "IP-адрес"
+      entity_category: diagnostic
+
+button:
+  - platform: restart
+    name: "Перезагрузка"
+    entity_category: diagnostic

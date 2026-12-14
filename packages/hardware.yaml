@@ -1,0 +1,108 @@
+# Hardware: Guition JC8012P4A1C, panel revision V2 (batch >= 2624),
+# ESP32-P4 production silicon, ESP32-C6 Wi-Fi co-processor over SDIO.
+
+esp32:
+  variant: esp32p4
+  flash_size: 16MB
+  cpu_frequency: 360MHZ
+  # This unit reports chip revision v1.3 (pre-rev3 engineering sample).
+  engineering_sample: true
+  framework:
+    type: esp-idf
+    advanced:
+      enable_idf_experimental_features: true
+      execute_from_psram: true
+    sdkconfig_options:
+      CONFIG_SDMMC_HOST_DEFAULT: "y"
+      CONFIG_LWIP_MAX_SOCKETS: "20"
+      CONFIG_ESP_MAIN_TASK_STACK_SIZE: "8192"
+      CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC: "y"
+      # Display init and native OTA can block the loop task for a while.
+      CONFIG_ESP_TASK_WDT_TIMEOUT_S: "60"
+      CONFIG_SPI_FLASH_YIELD_DURING_ERASE: "n"
+      # ESP-Hosted static mempool can fail on P4 display builds and boot-loop.
+      CONFIG_ESP_HOSTED_USE_MEMPOOL: "n"
+      CONFIG_ESP_HOSTED_DFLT_TASK_FROM_SPIRAM: "y"
+      CONFIG_FREERTOS_THREAD_LOCAL_STORAGE_POINTERS: "1"
+
+# ESP32-C6 WiFi/BLE co-processor over SDIO
+esp32_hosted:
+  variant: esp32c6
+  reset_pin: GPIO54
+  cmd_pin: GPIO19
+  clk_pin: GPIO18
+  d0_pin: GPIO14
+  d1_pin: GPIO15
+  d2_pin: GPIO16
+  d3_pin: GPIO17
+
+# PSRAM holds the LVGL frame buffers
+psram:
+  mode: hex
+  speed: 200MHz
+
+# MIPI-DSI PHY power
+esp_ldo:
+  - channel: 3
+    id: dsi_phy_enable
+    voltage: 2.5V
+    adjustable: true
+
+# Backlight PWM (20 kHz keeps it above audible range)
+output:
+  - platform: ledc
+    pin: GPIO23
+    id: backlight_pwm
+    frequency: 20000Hz
+
+light:
+  - platform: monochromatic
+    output: backlight_pwm
+    id: display_backlight
+    name: "Подсветка экрана"
+    icon: mdi:brightness-6
+    # Held off during boot so the touch controller starts on stable power.
+    restore_mode: ALWAYS_OFF
+    default_transition_length: 250ms
+    gamma_correct: 1.0
+
+# Touch controller bus
+i2c:
+  - id: touch_i2c
+    sda: GPIO7
+    scl: GPIO8
+    frequency: 400kHz
+    sda_pullup_enabled: false
+    scl_pullup_enabled: false
+
+# GSL3680 touch driver (vendored in components/gsl3680).
+# Init AFTER the MIPI-DSI panel (default priority 600), like the stock firmware:
+# before the panel is up the chip accepts I2C writes but never starts.
+touchscreen:
+  - platform: gsl3680
+    id: panel_touch
+    i2c_id: touch_i2c
+    reset_pin: GPIO22
+    interrupt_pin: GPIO21
+    setup_priority: 590
+    touch_timeout: 150ms
+    transform:
+      swap_xy: false
+      mirror_x: true
+      mirror_y: false
+    on_release:
+      - script.execute: screen_wake
+
+display:
+  - platform: mipi_dsi
+    id: panel_display
+    model: JC8012P4A1-V2
+    reset_pin: GPIO27
+    update_interval: never
+    auto_clear_enabled: false
+
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [gsl3680]

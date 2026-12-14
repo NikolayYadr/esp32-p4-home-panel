@@ -1,0 +1,34 @@
+# Guition JC8012P4A1C (SKU 10153001-V2, batch 2632)
+# 10.1" 800x1280 MIPI-DSI, ESP32-P4 + ESP32-C6, GSL3680 touch.
+#
+# Build:  esphome config panel.yaml
+# Flash:  esphome run panel.yaml --device COM7
+# Logs:   esphome logs panel.yaml --device COM7
+#
+# The panel talks to the USB-Serial/JTAG port (COM7 on this PC), so the logger
+# uses USB_SERIAL_JTAG. If you switch to the CH340 "USB_UART" port, change
+# packages/core.yaml to `hardware_uart: UART0`.
+
+substitutions:
+  name: home-panel
+  friendly_name: "Домашняя панель"
+
+  # --- Weather / clock ---------------------------------------------------
+  # Change these three lines to your city. `timezone` also sets the clock.
+  city: "Сургут"
+  weather_lat: "61.2540"
+  weather_lon: "73.3962"
+  timezone: "Asia/Yekaterinburg"
+
+  # Home Assistant entities shown in the sensors card
+  boiler_power_entity: "sensor.kotel_fazy_moshchnost"
+  boiler_energy_entity: "sensor.kotel_fazy_energiia"
+
+packages:
+  hardware: !include packages/hardware.yaml
+  core: !include packages/core.yaml
+  weather: !include packages/weather.yaml
+  ha_sensors: !include packages/ha_sensors.yaml
+  direct_sensors: !include packages/direct_sensors.yaml
+  lvgl_theme: !include packages/lvgl_theme.yaml
+  lvgl_pages: !include packages/lvgl_pages.yaml
