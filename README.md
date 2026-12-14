@@ -7,6 +7,8 @@
 
 Железо — Guition JC8012P4A1C (ESP32-P4, 10,1″, 800×1280), прошивка — ESPHome + LVGL.
 
+[English version](README.en.md)
+
 <p align="center">
   <img src="docs/images/panel.jpg" width="760" alt="Домашняя панель 10,1″ на ESP32-P4">
 </p>
@@ -17,6 +19,7 @@
 ![Display](https://img.shields.io/badge/display-10.1%22%20800%C3%971280-2f7de1)
 ![Local first](https://img.shields.io/badge/cloud-not%20required-2fa36b)
 ![3-phase](https://img.shields.io/badge/mains-3--phase-e07a1f)
+![License](https://img.shields.io/badge/license-MIT-green)
 
 ## Содержание
 
@@ -418,3 +421,9 @@ cd C:\p4
 Если повторяешь проект — начни с `esphome config` и одного простого экрана,
 а датчики подключай по одному. Локальная панель получается надёжнее, чем
 кажется, а удовольствия от «оно само показывает» — масса.
+
+---
+
+## Лицензия
+
+Код распространяется по лицензии **MIT**. См. [LICENSE](LICENSE).
