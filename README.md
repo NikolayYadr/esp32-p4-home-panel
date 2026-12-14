@@ -7,6 +7,10 @@
 
 Железо — Guition JC8012P4A1C (ESP32-P4, 10,1″, 800×1280), прошивка — ESPHome + LVGL.
 
+<p align="center">
+  <img src="docs/images/panel.jpg" width="760" alt="Домашняя панель 10,1″ на ESP32-P4">
+</p>
+
 ![ESPHome](https://img.shields.io/badge/ESPHome-2026.11.1-1f8a70?logo=esphome&logoColor=white)
 ![ESP32-P4](https://img.shields.io/badge/MCU-ESP32--P4-e7352c)
 ![LVGL](https://img.shields.io/badge/UI-LVGL%209-6a1b9a)
@@ -64,6 +68,10 @@
 Панель — «голая» матрица с тачем и платой-драйвером, без корпуса. Для настенного
 варианта печатается рамка/корпус и ставится DIN-крепление или VESA.
 
+<p align="center">
+  <img src="docs/images/hardware.jpg" width="620" alt="Guition JC8012P4A1C, задняя сторона">
+</p>
+
 ---
 
 ## 3. Софт
@@ -117,6 +125,10 @@
 
 Главный экран — 1280×800, две колонки.
 
+<p align="center">
+  <img src="docs/images/main-screen.jpg" width="900" alt="Главный экран панели">
+</p>
+
 **Слева (2/3):**
 
 - flip-часы и дата;
@@ -154,6 +166,10 @@ C   213 В        2.75 кВт
 - мощность **> 10 кВт** — цифра мигает красным (red/black каждые 0,5 с).
 
 Никаких нажатий — всё видно сразу.
+
+<p align="center">
+  <img src="docs/images/mains.jpg" width="420" alt="Карточка «Сеть»: напряжение и мощность по фазам">
+</p>
 
 ---
 
@@ -240,6 +256,10 @@ lv_line_set_points(line, points, count);
 
 Пропуски (датчик был офлайн) держат последнее значение, ведущие пропуски
 пропускаются.
+
+<p align="center">
+  <img src="docs/images/graph.jpg" width="900" alt="График температуры за 24 часа">
+</p>
 
 ---
 
